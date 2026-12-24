@@ -6,8 +6,8 @@ shape, and both transports are stubbed.
 
 import json
 
-from x_thread_md.fxembed import FxEmbed, to_syndication
-from x_thread_md.syndication import Syndication, to_tweet
+from threadhoard.fxembed import FxEmbed, to_syndication
+from threadhoard.syndication import Syndication, to_tweet
 
 FX_STATUS = {
     "id": "2000000000000000002",
@@ -94,7 +94,7 @@ def test_fxembed_fetch_ok_and_mismatch():
 
 
 def test_syndication_falls_back_on_403(monkeypatch):
-    import x_thread_md.fxembed as fxmod
+    import threadhoard.fxembed as fxmod
 
     monkeypatch.setattr(
         fxmod, "FX", FxEmbed(StubClient(200, {"status": FX_STATUS}))
@@ -105,7 +105,7 @@ def test_syndication_falls_back_on_403(monkeypatch):
 
 
 def test_syndication_keeps_error_when_fallback_down(monkeypatch):
-    import x_thread_md.fxembed as fxmod
+    import threadhoard.fxembed as fxmod
 
     monkeypatch.setattr(fxmod, "FX", FxEmbed(StubClient(503, {})))
     synd = Syndication(StubClient(403, b'{"error":"Forbidden."}'))

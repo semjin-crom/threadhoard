@@ -1,4 +1,4 @@
-"""MCP server for x-thread-md (stdio, newline-delimited JSON-RPC).
+"""MCP server for threadhoard (stdio, newline-delimited JSON-RPC).
 
 Zero-dependency implementation of the Model Context Protocol subset
 this tool needs: initialize, ping, tools/list, tools/call. It lets
@@ -46,7 +46,7 @@ _NO_FALLBACK_SCHEMA = {
     "default": False,
     "description": "Strict mode: never use the FxEmbed fallback; if the "
     "syndication endpoint fails, the fetch fails. The environment "
-    "variable XTHREAD_NO_FALLBACK=1 enables it when this is not set.",
+    "variable THREADHOARD_NO_FALLBACK=1 enables it when this is not set.",
 }
 
 TOOLS = [
@@ -92,7 +92,7 @@ TOOLS = [
                 "download_media": {
                     "type": "boolean",
                     "default": False,
-                    "description": "Also download photos next to the output (into ./x-thread-media/<post id>/).",
+                    "description": "Also download photos next to the output (into ./threadhoard-media/<post id>/).",
                 },
                 "no_fallback": _NO_FALLBACK_SCHEMA,
             },
@@ -114,7 +114,7 @@ def call_tool(name: str, arguments: dict) -> dict:
     target = (arguments or {}).get("target") or ""
     fmt = (arguments or {}).get("format") or "md"
     # Strict mode: an explicit argument outranks the
-    # XTHREAD_NO_FALLBACK environment variable (resolved inside
+    # THREADHOARD_NO_FALLBACK environment variable (resolved inside
     # Syndication.fetch), so only a true value is passed down.
     no_fallback = True if (arguments or {}).get("no_fallback") else None
     parsed = status_target(str(target))
@@ -138,7 +138,7 @@ def call_tool(name: str, arguments: dict) -> dict:
                 )
             if fmt == "digest":
                 lines = [
-                    f"[x-thread] @{p['author']} / 1 post / start={post_id}",
+                    f"[threadhoard] @{p['author']} / 1 post / start={post_id}",
                     "",
                     f"1. {p['id']} · {p.get('created_at') or '?'}{_fav_suffix(p)}",
                     post_text(p),
@@ -147,7 +147,7 @@ def call_tool(name: str, arguments: dict) -> dict:
                     lines.append(_media_line(f))
                 notes = post_notes(p)
                 if notes:
-                    lines += ["", "[x-thread] notes:"]
+                    lines += ["", "[threadhoard] notes:"]
                     lines += [f"- {n}" for n in notes]
                 return _text_result("\n".join(lines))
             return _text_result(render_post_markdown(p, _fetched_at(), []))
@@ -189,7 +189,7 @@ def handle(message: dict):
             "result": {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "x-thread-md", "version": __version__},
+                "serverInfo": {"name": "threadhoard", "version": __version__},
             },
         }
     if method == "ping":

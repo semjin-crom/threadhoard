@@ -7,12 +7,12 @@ import time
 def dlog(line: str) -> None:
     """Append a debug line when X_THREAD_DEBUG=1.
 
-    The log path defaults to /tmp/x-thread-md.log and can be changed
+    The log path defaults to /tmp/threadhoard.log and can be changed
     with X_THREAD_LOG.
     """
     if os.environ.get("X_THREAD_DEBUG") != "1":
         return
-    path = os.environ.get("X_THREAD_LOG", "/tmp/x-thread-md.log")
+    path = os.environ.get("X_THREAD_LOG", "/tmp/threadhoard.log")
     try:
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {line}\n")

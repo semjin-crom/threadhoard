@@ -2,12 +2,12 @@
 
 import json
 
-import x_thread_md.mcp_server as mcp
+import threadhoard.mcp_server as mcp
 
 
 def test_initialize_and_tools_list():
     r = mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-    assert r["result"]["serverInfo"]["name"] == "x-thread-md"
+    assert r["result"]["serverInfo"]["name"] == "threadhoard"
     assert r["result"]["protocolVersion"] == mcp.PROTOCOL_VERSION
     r = mcp.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     names = [t["name"] for t in r["result"]["tools"]]

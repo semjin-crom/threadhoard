@@ -27,7 +27,7 @@ from .util import is_valid_post_id
 
 MEDIA_CLIENT = KeepAliveHTTPS("pbs.twimg.com", 60)
 
-DEFAULT_MEDIA_DIR = "x-thread-media"
+DEFAULT_MEDIA_DIR = "threadhoard-media"
 MEDIA_VARIANT = "small"
 MEDIA_MAX_FILES = 20
 MEDIA_MAX_BYTES = 20 * 1024 * 1024

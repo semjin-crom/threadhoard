@@ -41,13 +41,13 @@ class FetchBudget:
     """One budget for a whole run: total HTTP requests and total
     received bytes across every route (syndication, fallback, pages,
     media). The defaults are runaway-protection ceilings, not tight
-    quotas; XTHREAD_MAX_REQUESTS / XTHREAD_MAX_BYTES override them.
+    quotas; THREADHOARD_MAX_REQUESTS / THREADHOARD_MAX_BYTES override them.
     A run resets the budget when it starts (thread build, or a
     single-post fetch)."""
 
     def __init__(self):
-        self.max_requests = _env_int("XTHREAD_MAX_REQUESTS", 2000)
-        self.max_bytes = _env_int("XTHREAD_MAX_BYTES", 512 * 1024 * 1024)
+        self.max_requests = _env_int("THREADHOARD_MAX_REQUESTS", 2000)
+        self.max_bytes = _env_int("THREADHOARD_MAX_BYTES", 512 * 1024 * 1024)
         self.requests = 0
         self.bytes = 0
 
