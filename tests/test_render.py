@@ -1,5 +1,5 @@
-from x_thread_md.render import render, render_markdown, render_post_markdown, to_json
-from x_thread_md.syndication import post_text
+from threadhoard.render import render, render_markdown, render_post_markdown, to_json
+from threadhoard.syndication import post_text
 
 FETCHED_AT = "2030-01-01T00:00:00+00:00"
 
@@ -33,7 +33,7 @@ def test_markdown_body(sample_thread):
     assert "https://example.com/article" in md
     assert "https://t.co/abc" not in md
     # Photo referenced with its saved path.
-    assert "![photo 1200x675](x-thread-media/2000000000000000002/1-small.jpg)" in md
+    assert "![photo 1200x675](threadhoard-media/2000000000000000002/1-small.jpg)" in md
 
 
 def test_markdown_sections(sample_thread):
@@ -64,14 +64,14 @@ def test_digest_format(sample_thread):
     out = render(sample_thread)
     lines = out.splitlines()
     assert lines[0] == (
-        "[x-thread] @alice / 2 posts / "
+        "[threadhoard] @alice / 2 posts / "
         "root=2000000000000000001 / start=2000000000000000002"
     )
     assert "1. 2000000000000000001" in out
     assert "· fav 42" in out
-    assert "[x-thread] quoted by the thread (1):" in out
-    assert "[x-thread] replies by others (1):" in out
-    assert "[media] photo 1200x675 -> x-thread-media/2000000000000000002/1-small.jpg" in out
+    assert "[threadhoard] quoted by the thread (1):" in out
+    assert "[threadhoard] replies by others (1):" in out
+    assert "[media] photo 1200x675 -> threadhoard-media/2000000000000000002/1-small.jpg" in out
 
 
 def test_json_schema(sample_thread):

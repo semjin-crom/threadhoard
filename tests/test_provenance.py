@@ -23,13 +23,13 @@ import json
 
 import pytest
 
-import x_thread_md.cli as cli
-import x_thread_md.mcp_server as mcp
-import x_thread_md.thread as thread_mod
-from x_thread_md.fxembed import to_syndication
-from x_thread_md.render import render_markdown, to_json
-from x_thread_md.syndication import to_tweet
-from x_thread_md.thread import build
+import threadhoard.cli as cli
+import threadhoard.mcp_server as mcp
+import threadhoard.thread as thread_mod
+from threadhoard.fxembed import to_syndication
+from threadhoard.render import render_markdown, to_json
+from threadhoard.syndication import to_tweet
+from threadhoard.thread import build
 
 ALICE_PAGE = "<html><body>a plain page with no post ids</body></html>"
 

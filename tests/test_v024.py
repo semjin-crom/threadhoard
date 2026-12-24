@@ -5,7 +5,7 @@ middle form).
   rate_limited and the FxEmbed fallback is never consulted.
 - A 403 still falls back, as before.
 - Strict mode (--no-fallback / MCP no_fallback / the
-  XTHREAD_NO_FALLBACK environment variable) makes any syndication
+  THREADHOARD_NO_FALLBACK environment variable) makes any syndication
   failure final; an explicit argument outranks the environment.
 - The failure kind reaches the CLI exit-3 line, the MCP error
   text, and StartUnavailable.
@@ -18,13 +18,13 @@ import json
 
 import pytest
 
-import x_thread_md.cli as cli
-import x_thread_md.fxembed as fxmod
-import x_thread_md.mcp_server as mcp
-import x_thread_md.thread as thread_mod
-from x_thread_md.fxembed import FxEmbed
-from x_thread_md.syndication import Syndication
-from x_thread_md.thread import StartUnavailable, build
+import threadhoard.cli as cli
+import threadhoard.fxembed as fxmod
+import threadhoard.mcp_server as mcp
+import threadhoard.thread as thread_mod
+from threadhoard.fxembed import FxEmbed
+from threadhoard.syndication import Syndication
+from threadhoard.thread import StartUnavailable, build
 
 POST_ID = "2000000000000000002"
 
@@ -114,7 +114,7 @@ def test_no_fallback_argument_blocks_403_fallback(fx_counting):
 
 
 def test_no_fallback_env_blocks_403_fallback(monkeypatch, fx_counting):
-    monkeypatch.setenv("XTHREAD_NO_FALLBACK", "1")
+    monkeypatch.setenv("THREADHOARD_NO_FALLBACK", "1")
     synd = Syndication(StubClient(403, b'{"error":"Forbidden."}'))
     got = synd.fetch(POST_ID)
     assert got == {"__status": 403}
@@ -124,7 +124,7 @@ def test_no_fallback_env_blocks_403_fallback(monkeypatch, fx_counting):
 def test_explicit_argument_outranks_env(monkeypatch, fx_counting):
     # The argument wins over the environment: no_fallback=False
     # re-enables the fallback even with the variable set.
-    monkeypatch.setenv("XTHREAD_NO_FALLBACK", "1")
+    monkeypatch.setenv("THREADHOARD_NO_FALLBACK", "1")
     synd = Syndication(StubClient(403, b'{"error":"Forbidden."}'))
     got = synd.fetch(POST_ID, no_fallback=False)
     assert got is not None and got.get("_fallback") == "fxembed"

@@ -3,8 +3,8 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "x-thread-md"
-version = "0.2.6"
+name = "threadhoard"
+version = "0.3.0"
 description = "Archive an X (Twitter) post, thread, note or article as Markdown or JSON — no account, no API key, no browser."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -19,8 +19,8 @@ classifiers = [
 ]
 
 [project.scripts]
-xthread = "x_thread_md.cli:main"
-xthread-mcp = "x_thread_md.mcp_server:main"
+threadhoard = "threadhoard.cli:main"
+threadhoard-mcp = "threadhoard.mcp_server:main"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
@@ -31,5 +31,5 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "live: tests that hit the real X endpoints (opt-in, set XTHREAD_LIVE=1)",
+    "live: tests that hit the real X endpoints (opt-in, set THREADHOARD_LIVE=1)",
 ]

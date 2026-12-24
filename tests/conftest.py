@@ -1,10 +1,10 @@
 """Synthetic fixtures: post dicts in the shape produced by
-x_thread_md.syndication.to_tweet, so rendering can be tested without
+threadhoard.syndication.to_tweet, so rendering can be tested without
 any network access."""
 
 import pytest
 
-from x_thread_md.thread import Thread
+from threadhoard.thread import Thread
 
 
 def make_post(
@@ -72,7 +72,7 @@ def sample_thread():
             "type": "photo",
             "width": 1200,
             "height": 675,
-            "path": "x-thread-media/2000000000000000002/1-small.jpg",
+            "path": "threadhoard-media/2000000000000000002/1-small.jpg",
             "url": "https://pbs.twimg.com/media/XYZ.jpg",
             "medium_url": "https://pbs.twimg.com/media/XYZ.jpg?name=medium",
         }

@@ -1,6 +1,6 @@
 import pytest
 
-from x_thread_md.target import status_target
+from threadhoard.target import status_target
 
 ID = "2000000000000000001"
 

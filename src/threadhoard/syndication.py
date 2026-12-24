@@ -19,9 +19,9 @@ SYND_CLIENT = KeepAliveHTTPS(CDN_HOST, SYND_TIMEOUT)
 
 def env_no_fallback() -> bool:
     """Strict mode requested through the environment
-    (XTHREAD_NO_FALLBACK=1). An explicit per-call / per-run
+    (THREADHOARD_NO_FALLBACK=1). An explicit per-call / per-run
     argument outranks this; see Syndication.fetch."""
-    return os.environ.get("XTHREAD_NO_FALLBACK", "").strip().lower() in (
+    return os.environ.get("THREADHOARD_NO_FALLBACK", "").strip().lower() in (
         "1",
         "true",
         "yes",
@@ -43,7 +43,7 @@ class Syndication:
 
     def _strict(self, no_fallback) -> bool:
         """Resolve strict mode: an explicit argument wins, then the
-        instance default, then the XTHREAD_NO_FALLBACK environment
+        instance default, then the THREADHOARD_NO_FALLBACK environment
         variable."""
         if no_fallback is not None:
             return bool(no_fallback)

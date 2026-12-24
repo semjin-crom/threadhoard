@@ -1,7 +1,7 @@
-"""xthread command line interface.
+"""threadhoard command line interface.
 
 Usage:
-  xthread <status-url | post-id> [--format md|json|digest]
+  threadhoard <status-url | post-id> [--format md|json|digest]
           [--mode thread|post] [--media] [--media-dir DIR]
           [--no-fallback] [--output PATH]
 
@@ -47,7 +47,7 @@ def _emit(text: str, output) -> None:
 def _debug_dump(digest: str, start_id: str) -> None:
     if os.environ.get("X_THREAD_DEBUG") != "1":
         return
-    path = os.environ.get("X_THREAD_RENDER", "/tmp/x-thread-md-render.txt")
+    path = os.environ.get("X_THREAD_RENDER", "/tmp/threadhoard-render.txt")
     try:
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(f"\n########## start={start_id} ##########\n{digest}\n")
@@ -85,7 +85,7 @@ def _run_post_mode(args, start_id: str) -> int:
         _emit(render_post_markdown(p, _fetched_at(), media_notes), args.output)
     else:  # digest
         lines = [
-            f"[x-thread] @{p['author']} / 1 post / start={start_id}",
+            f"[threadhoard] @{p['author']} / 1 post / start={start_id}",
             "",
             f"1. {p['id']} · {p.get('created_at') or '?'}{_fav_suffix(p)}",
             post_text(p),
@@ -94,7 +94,7 @@ def _run_post_mode(args, start_id: str) -> int:
             lines.append(_media_line(f))
         notes = post_notes(p) + list(media_notes)
         if notes:
-            lines += ["", "[x-thread] notes:"]
+            lines += ["", "[threadhoard] notes:"]
             lines += [f"- {n}" for n in notes]
         _emit("\n".join(lines), args.output)
     return 0
@@ -137,7 +137,7 @@ def _run_thread_mode(args, start_id: str) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        prog="xthread",
+        prog="threadhoard",
         description="Fetch an X post/thread without a browser and archive it as Markdown or JSON.",
     )
     ap.add_argument(
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
         action="store_true",
         help="strict mode: never use the FxEmbed fallback; if the "
         "syndication endpoint fails, the fetch fails. Can also be "
-        "enabled with XTHREAD_NO_FALLBACK=1.",
+        "enabled with THREADHOARD_NO_FALLBACK=1.",
     )
     ap.add_argument(
         "--output",

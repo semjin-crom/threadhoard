@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 
-import x_thread_md.fxembed as fxmod
-import x_thread_md.thread as thread_mod
-from x_thread_md.fxembed import FxEmbed, to_syndication
-from x_thread_md.render import to_json
-from x_thread_md.syndication import to_tweet
-from x_thread_md.thread import build
+import threadhoard.fxembed as fxmod
+import threadhoard.thread as thread_mod
+from threadhoard.fxembed import FxEmbed, to_syndication
+from threadhoard.render import to_json
+from threadhoard.syndication import to_tweet
+from threadhoard.thread import build
 
 FIXTURE = json.loads(
     (Path(__file__).resolve().parent / "fixtures" / "fx_thread_response.json")
