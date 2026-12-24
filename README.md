@@ -25,13 +25,23 @@ say so when they do not hold.
 
 ## Install
 
+From PyPI:
+
+```sh
+pip install x-thread-md
+```
+
+Or run the MCP server without installing:
+
+```sh
+uvx --from x-thread-md xthread-mcp
+```
+
 From a source checkout:
 
 ```sh
 pip install .
 ```
-
-(PyPI distribution is planned for a later release.)
 
 Requires Python 3.9+. There are no runtime dependencies.
 
