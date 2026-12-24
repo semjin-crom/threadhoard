@@ -42,10 +42,18 @@ Remaining degradations of the fallback, by design of the API:
 import json
 import time
 
-from .transport import USER_AGENT, KeepAliveHTTPS
+from . import __version__
+from .transport import KeepAliveHTTPS
 from .util import dlog
 
 FX_HOST = "api.fxtwitter.com"
+# The fallback route identifies itself by name instead of sending a
+# browser user-agent: the service is a public API, and an honest UA
+# keeps the tool's traffic recognizable to its operator.
+FX_USER_AGENT = (
+    f"threadhoard/{__version__} "
+    "(+https://github.com/semjin-crom/threadhoard)"
+)
 FX_TIMEOUT = 15
 FX_THREAD_TIMEOUT = 45
 
@@ -145,11 +153,17 @@ class FxEmbed:
         self.thread_client = thread_client or client or FX_THREAD_CLIENT
 
     def _get_json(self, client, path: str):
-        """One GET parsed as JSON; None on any failure."""
+        """One GET parsed as JSON; None on any failure.
+
+        FxEmbed can answer HTTP 200 with a failure recorded in the
+        body's own ``code`` field, so a present, non-200 ``code``
+        also counts as failure here (the payload-shape and ID
+        checks downstream stay in place as well).
+        """
         try:
             status, _headers, body = client.get(
                 path,
-                headers={"user-agent": USER_AGENT, "accept": "application/json"},
+                headers={"user-agent": FX_USER_AGENT, "accept": "application/json"},
             )
         except Exception:
             return None
@@ -159,7 +173,12 @@ class FxEmbed:
             data = json.loads(body.decode("utf-8", "replace"))
         except Exception:
             return None
-        return data if isinstance(data, dict) else None
+        if not isinstance(data, dict):
+            return None
+        code = data.get("code")
+        if isinstance(code, int) and code != 200:
+            return None
+        return data
 
     def fetch(self, post_id: str):
         """Return a syndication-shaped dict, or None on any failure."""
