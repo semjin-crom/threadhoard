@@ -1,5 +1,12 @@
 # x-thread-md
 
+> **Renamed:** this project is now **threadhoard**.
+> New releases are published at
+> [github.com/semjin-crom/threadhoard](https://github.com/semjin-crom/threadhoard)
+> and on PyPI as
+> [threadhoard](https://pypi.org/project/threadhoard/).
+> The `x-thread-md` package will receive no further releases.
+
 Archive an X (Twitter) post, thread, long-form note or article as
 Markdown or structured JSON — with **no account, no API key and no
 browser**. The tool reads public, unauthenticated endpoints only.
