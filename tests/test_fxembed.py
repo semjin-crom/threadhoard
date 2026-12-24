@@ -110,3 +110,27 @@ def test_syndication_keeps_error_when_fallback_down(monkeypatch):
     monkeypatch.setattr(fxmod, "FX", FxEmbed(StubClient(503, {})))
     synd = Syndication(StubClient(403, b'{"error":"Forbidden."}'))
     assert synd.fetch("2000000000000000002") == {"__status": 403}
+
+
+def test_fxembed_http200_with_error_code_is_failure():
+    # FxEmbed can return HTTP 200 with the real failure in the
+    # body's "code" field; that must not be read as a hit even
+    # when the payload shape otherwise looks right.
+    fx = FxEmbed(StubClient(200, {"code": 404, "status": FX_STATUS}))
+    assert fx.fetch("2000000000000000002") is None
+    fx_ok = FxEmbed(StubClient(200, {"code": 200, "status": FX_STATUS}))
+    assert fx_ok.fetch("2000000000000000002") is not None
+
+
+def test_fxembed_identifies_itself_by_name():
+    seen = {}
+
+    class RecordingClient(StubClient):
+        def get(self, path, headers):
+            seen.update(headers)
+            return super().get(path, headers)
+
+    fx = FxEmbed(RecordingClient(200, {"code": 200, "status": FX_STATUS}))
+    assert fx.fetch("2000000000000000002") is not None
+    assert seen["user-agent"].startswith("threadhoard/")
+    assert "Mozilla" not in seen["user-agent"]

@@ -209,7 +209,9 @@ HTTP requests and 512 MiB received by default. Exceeding it stops
 the fetch; the diagnostics then record `budget_exceeded: true` and
 `walk_stopped_reason: "budget"` when the up-walk was cut. Override
 with the environment variables `THREADHOARD_MAX_REQUESTS` and
-`THREADHOARD_MAX_BYTES`.
+`THREADHOARD_MAX_BYTES`. Separately, the FxEmbed API documents a
+rate limit of about 1,000 requests per minute per source IP;
+ordinary runs stay far below it because fetches are sequential.
 
 ## Untrusted content
 
@@ -289,6 +291,12 @@ that is only available there is not identified as an article.
 
 The fallback does not add a Note for every ID it failed to fetch;
 failed and rejected IDs are the `excluded` count in JSON.
+
+Requests to FxEmbed carry a `threadhoard/<version>` user-agent
+that names this tool and its repository, not a browser UA. FxEmbed
+can also answer HTTP 200 with the real failure recorded in the
+body's `code` field; a present, non-200 `code` is treated as a
+failure, on top of the payload-shape and ID checks.
 
 ### Where the fallback stops: 403 vs 429
 
@@ -409,7 +417,12 @@ X（Twitter）のポスト URL を 1 本渡すと、取得できた範囲のス�
 403 では代替経路を使えますが、使った経路は常に出力に明示します。
 代替経路を一切使わない厳密モードも選べます：CLI の `--no-fallback`、
 MCP の `no_fallback` 引数、環境変数 `THREADHOARD_NO_FALLBACK=1`
-（優先順位は引数＞環境変数）。
+（優先順位は引数＞環境変数）。FxEmbed へのリクエストはブラウザ風UA
+ではなく `threadhoard/<版数>` の名義UAで送ります。また FxEmbed は
+HTTP 200 のまま本文の `code` フィールドで失敗を返すことがあるため、
+`code` が 200 以外なら失敗として扱います。FxEmbed 側のレート制限は
+送信元IPあたり毎分約1,000回と案内されていますが、取得は逐次実行の
+ため通常は十分下回ります。
 
 鍵アカウント・削除済み・年齢制限でエンドポイントが本文を返さない
 ポストは読めません。返ってきた本文は保存します。動画と GIF のファイルは
