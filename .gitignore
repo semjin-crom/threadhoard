@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+x-thread-media/
+
+# Internal working documents (not part of the public tree)
+/SPEC.md
+/STRATEGY.md
+/DOGFOODING.md
+/consult/
+/research/

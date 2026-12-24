@@ -1,0 +1,753 @@
+{
+  "status": {
+    "author": {
+      "screen_name": "alice",
+      "url": "https://x.com/alice",
+      "id": "3000000000000000001",
+      "followers": 123,
+      "following": 45,
+      "likes": 678,
+      "media_count": 9,
+      "statuses": 321,
+      "name": "Alice Example",
+      "description": "A synthetic account that exists only in this test fixture.",
+      "raw_description": {
+        "text": "A synthetic account that exists only in this test fixture.",
+        "facets": []
+      },
+      "location": "",
+      "banner_url": "",
+      "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+      "joined": "Mon Jan 04 00:00:00 +0000 2027",
+      "protected": false,
+      "website": {
+        "url": "https://example.com/",
+        "display_url": "example.com"
+      },
+      "verification": {
+        "verified": false,
+        "verified_at": null,
+        "type": null
+      },
+      "type": "profile"
+    },
+    "bookmarks": 0,
+    "community_note": null,
+    "created_at": "Wed Feb 24 10:00:00 +0000 2027",
+    "created_timestamp": "1803463200",
+    "embed_card": "tweet",
+    "id": "2000000000000000001",
+    "is_note_tweet": false,
+    "lang": "en",
+    "likes": 10,
+    "media": {},
+    "provider": "twitter",
+    "quotes": 0,
+    "raw_text": {
+      "text": "Synthetic thread post 1 of 10 (test fixture, not a real post).",
+      "display_text_range": [
+        0,
+        62
+      ],
+      "facets": []
+    },
+    "replies": 1,
+    "replying_to": null,
+    "reposted_by": null,
+    "reposts": 0,
+    "text": "Synthetic thread post 1 of 10 (test fixture, not a real post).",
+    "type": "status",
+    "url": "https://x.com/alice/status/2000000000000000001",
+    "views": null
+  },
+  "thread": [
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 0,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:00:00 +0000 2027",
+      "created_timestamp": "1803463200",
+      "embed_card": "tweet",
+      "id": "2000000000000000001",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 10,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 1 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": null,
+      "reposted_by": null,
+      "reposts": 0,
+      "text": "Synthetic thread post 1 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000001",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 1,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:03:00 +0000 2027",
+      "created_timestamp": "1803463380",
+      "embed_card": "tweet",
+      "id": "2000000000000000002",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 11,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 2 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000001",
+        "url": "https://x.com/alice/status/2000000000000000001",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 1,
+      "text": "Synthetic thread post 2 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000002",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 2,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:06:00 +0000 2027",
+      "created_timestamp": "1803463560",
+      "embed_card": "tweet",
+      "id": "2000000000000000003",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 12,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 3 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000002",
+        "url": "https://x.com/alice/status/2000000000000000002",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 2,
+      "text": "Synthetic thread post 3 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000003",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 3,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:09:00 +0000 2027",
+      "created_timestamp": "1803463740",
+      "embed_card": "tweet",
+      "id": "2000000000000000004",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 13,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 4 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000003",
+        "url": "https://x.com/alice/status/2000000000000000003",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 3,
+      "text": "Synthetic thread post 4 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000004",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 4,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:12:00 +0000 2027",
+      "created_timestamp": "1803463920",
+      "embed_card": "tweet",
+      "id": "2000000000000000005",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 14,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 5 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000004",
+        "url": "https://x.com/alice/status/2000000000000000004",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 4,
+      "text": "Synthetic thread post 5 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000005",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 5,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:15:00 +0000 2027",
+      "created_timestamp": "1803464100",
+      "embed_card": "tweet",
+      "id": "2000000000000000006",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 15,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 6 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000005",
+        "url": "https://x.com/alice/status/2000000000000000005",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 5,
+      "text": "Synthetic thread post 6 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000006",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 6,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:18:00 +0000 2027",
+      "created_timestamp": "1803464280",
+      "embed_card": "tweet",
+      "id": "2000000000000000007",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 16,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 7 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000006",
+        "url": "https://x.com/alice/status/2000000000000000006",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 6,
+      "text": "Synthetic thread post 7 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000007",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 7,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:21:00 +0000 2027",
+      "created_timestamp": "1803464460",
+      "embed_card": "tweet",
+      "id": "2000000000000000008",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 17,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 8 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000007",
+        "url": "https://x.com/alice/status/2000000000000000007",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 7,
+      "text": "Synthetic thread post 8 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000008",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 8,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:24:00 +0000 2027",
+      "created_timestamp": "1803464640",
+      "embed_card": "tweet",
+      "id": "2000000000000000009",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 18,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 9 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          62
+        ],
+        "facets": []
+      },
+      "replies": 1,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000008",
+        "url": "https://x.com/alice/status/2000000000000000008",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 8,
+      "text": "Synthetic thread post 9 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000009",
+      "views": null
+    },
+    {
+      "author": {
+        "screen_name": "alice",
+        "url": "https://x.com/alice",
+        "id": "3000000000000000001",
+        "followers": 123,
+        "following": 45,
+        "likes": 678,
+        "media_count": 9,
+        "statuses": 321,
+        "name": "Alice Example",
+        "description": "A synthetic account that exists only in this test fixture.",
+        "raw_description": {
+          "text": "A synthetic account that exists only in this test fixture.",
+          "facets": []
+        },
+        "location": "",
+        "banner_url": "",
+        "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+        "joined": "Mon Jan 04 00:00:00 +0000 2027",
+        "protected": false,
+        "website": {
+          "url": "https://example.com/",
+          "display_url": "example.com"
+        },
+        "verification": {
+          "verified": false,
+          "verified_at": null,
+          "type": null
+        },
+        "type": "profile"
+      },
+      "bookmarks": 9,
+      "community_note": null,
+      "created_at": "Wed Feb 24 10:27:00 +0000 2027",
+      "created_timestamp": "1803464820",
+      "embed_card": "tweet",
+      "id": "2000000000000000010",
+      "is_note_tweet": false,
+      "lang": "en",
+      "likes": 19,
+      "media": {},
+      "provider": "twitter",
+      "quotes": 0,
+      "raw_text": {
+        "text": "Synthetic thread post 10 of 10 (test fixture, not a real post).",
+        "display_text_range": [
+          0,
+          63
+        ],
+        "facets": []
+      },
+      "replies": 0,
+      "replying_to": {
+        "screen_name": "alice",
+        "status": "2000000000000000009",
+        "url": "https://x.com/alice/status/2000000000000000009",
+        "profile_url": "https://x.com/alice"
+      },
+      "reposted_by": null,
+      "reposts": 9,
+      "text": "Synthetic thread post 10 of 10 (test fixture, not a real post).",
+      "type": "status",
+      "url": "https://x.com/alice/status/2000000000000000010",
+      "views": null,
+      "possibly_sensitive": false
+    }
+  ],
+  "author": {
+    "screen_name": "alice",
+    "url": "https://x.com/alice",
+    "id": "3000000000000000001",
+    "followers": 123,
+    "following": 45,
+    "likes": 678,
+    "media_count": 9,
+    "statuses": 321,
+    "name": "Alice Example",
+    "description": "A synthetic account that exists only in this test fixture.",
+    "raw_description": {
+      "text": "A synthetic account that exists only in this test fixture.",
+      "facets": []
+    },
+    "location": "",
+    "banner_url": "",
+    "avatar_url": "https://pbs.twimg.com/profile_images/3000000000000000001/example_200x200.jpg",
+    "joined": "Mon Jan 04 00:00:00 +0000 2027",
+    "protected": false,
+    "website": {
+      "url": "https://example.com/",
+      "display_url": "example.com"
+    },
+    "verification": {
+      "verified": false,
+      "verified_at": null,
+      "type": null
+    },
+    "type": "profile"
+  },
+  "code": 200
+}

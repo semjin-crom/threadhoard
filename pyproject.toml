@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x-thread-md"
+version = "0.2.4"
+description = "Archive an X (Twitter) post, thread, note or article as Markdown or JSON — no account, no API key, no browser."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Semjin" }]
+keywords = ["x", "twitter", "thread", "archive", "markdown", "cli"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+
+[project.scripts]
+xthread = "x_thread_md.cli:main"
+xthread-mcp = "x_thread_md.mcp_server:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: tests that hit the real X endpoints (opt-in, set XTHREAD_LIVE=1)",
+]
