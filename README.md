@@ -204,12 +204,14 @@ confirmed root, a fallback note reads `complete` while
 
 ### Fetch budget
 
-A whole run shares one budget across all routes: at most 2000
-HTTP requests and 512 MiB received by default. Exceeding it stops
-the fetch; the diagnostics then record `budget_exceeded: true` and
-`walk_stopped_reason: "budget"` when the up-walk was cut. Override
-with the environment variables `THREADHOARD_MAX_REQUESTS` and
-`THREADHOARD_MAX_BYTES`. Separately, the FxEmbed API documents a
+A whole run shares one budget across all routes. The defaults are
+2000 HTTP requests, 512 MiB received and 900 seconds elapsed.
+Override them with `THREADHOARD_MAX_REQUESTS`, `THREADHOARD_MAX_BYTES`
+and `THREADHOARD_MAX_SECONDS`, respectively. The deadline is checked
+when each response is charged, so a request in progress can run
+past it. A thread cut short by the budget records
+`budget_exceeded: true` and, if the up-walk was cut,
+`walk_stopped_reason: "budget"`. Separately, the FxEmbed API documents a
 rate limit of about 1,000 requests per minute per source IP;
 ordinary runs stay far below it because fetches are sequential.
 

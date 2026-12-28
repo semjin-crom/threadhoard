@@ -43,7 +43,7 @@ import json
 import time
 
 from . import __version__
-from .transport import KeepAliveHTTPS
+from .transport import DeadlineExceeded, KeepAliveHTTPS
 from .util import dlog
 
 FX_HOST = "api.fxtwitter.com"
@@ -165,6 +165,8 @@ class FxEmbed:
                 path,
                 headers={"user-agent": FX_USER_AGENT, "accept": "application/json"},
             )
+        except DeadlineExceeded:
+            raise
         except Exception:
             return None
         if status != 200:

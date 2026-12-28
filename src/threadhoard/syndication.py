@@ -9,7 +9,7 @@ treated as an upstream change before suspecting local setup.
 import json
 import os
 
-from .transport import USER_AGENT, KeepAliveHTTPS
+from .transport import USER_AGENT, DeadlineExceeded, KeepAliveHTTPS
 
 CDN_HOST = "cdn.syndication.twimg.com"
 SYND_TIMEOUT = 10
@@ -77,6 +77,8 @@ class Syndication:
                 path,
                 headers={"user-agent": USER_AGENT, "accept": "application/json"},
             )
+        except DeadlineExceeded:
+            raise
         except Exception:
             self.last_error = "transport_error"
             return self._fallback(post_id, None, strict)

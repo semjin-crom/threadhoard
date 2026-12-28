@@ -376,20 +376,23 @@ class _MediaClient:
         self.body = body
         self.status = status
         self.truncated = truncated
+        self.calls = 0
 
     def get_limited(self, path, headers, max_bytes):
+        self.calls += 1
         return self.status, {}, self.body, self.truncated
 
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
 
 
-def test_media_invalid_id_writes_nothing(tmp_path, monkeypatch):
+@pytest.mark.parametrize("post_id", ["../evil", "１２３"])
+def test_media_invalid_id_writes_nothing(tmp_path, monkeypatch, post_id):
     import threadhoard.media as media_mod
 
     monkeypatch.setattr(media_mod, "MEDIA_CLIENT", _MediaClient(JPEG))
     p = {
-        "id": "../evil",
+        "id": post_id,
         "media": [{"url": "https://pbs.twimg.com/media/X.jpg", "width": 1, "height": 1}],
     }
     notes = fetch_media([p], tmp_path)
@@ -414,10 +417,20 @@ def test_media_non_image_body_is_not_saved(tmp_path, monkeypatch):
     assert list(tmp_path.rglob("*.*")) == []
 
 
-def test_media_saves_verified_image(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "body, ext",
+    [
+        (JPEG, "jpg"),
+        (b"\x89PNG\r\n\x1a\n", "png"),
+        (b"GIF87a", "gif"),
+        (b"GIF89a", "gif"),
+        (b"RIFF\x00\x00\x00\x00WEBP", "webp"),
+    ],
+)
+def test_media_saves_verified_image(tmp_path, monkeypatch, body, ext):
     import threadhoard.media as media_mod
 
-    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", _MediaClient(JPEG))
+    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", _MediaClient(body))
     p = {
         "id": A1,
         "media": [{"url": "https://pbs.twimg.com/media/X.png", "width": 1, "height": 1}],
@@ -425,9 +438,9 @@ def test_media_saves_verified_image(tmp_path, monkeypatch):
     notes = fetch_media([p], tmp_path)
     assert notes == []
     saved = p["media_files"][0]["path"]
-    # The extension comes from the magic bytes (JPEG), not the URL.
-    assert saved.endswith("1-small.jpg")
-    assert (tmp_path / A1 / "1-small.jpg").is_file()
+    # The extension comes from the magic bytes, not the URL.
+    assert saved.endswith(f"1-small.{ext}")
+    assert (tmp_path / A1 / f"1-small.{ext}").read_bytes() == body
 
 
 def test_media_symlink_directory_is_not_used(tmp_path, monkeypatch):
@@ -444,6 +457,88 @@ def test_media_symlink_directory_is_not_used(tmp_path, monkeypatch):
     notes = fetch_media([p], tmp_path)
     assert any("symbolic link" in n for n in notes)
     assert list(outside.iterdir()) == []
+
+
+def _media_post(post_id):
+    return {"id": post_id, "media": [{"url": "https://pbs.twimg.com/media/X.jpg"}]}
+
+
+def test_media_resolved_directory_must_stay_inside(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    import threadhoard.media as media_mod
+
+    base = tmp_path / "media"
+    resolve = Path.resolve
+
+    def resolve_outside(path, strict=False):
+        return tmp_path / "outside" if path == base / A1 else resolve(path, strict)
+
+    # Exercise the containment check independently of the symlink check.
+    monkeypatch.setattr(Path, "resolve", resolve_outside)
+    client = _MediaClient(JPEG)
+    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", client)
+    notes = fetch_media([_media_post(A1)], base)
+    assert any("resolves outside" in n for n in notes)
+    assert client.calls == 0
+    assert list(base.rglob("*.*")) == []
+
+
+@pytest.mark.parametrize("cached, calls", [(JPEG, 0), (b"not an image", 1)])
+def test_media_reuses_only_verified_files(tmp_path, monkeypatch, cached, calls):
+    import threadhoard.media as media_mod
+
+    path = tmp_path / A1 / "1-small.jpg"
+    path.parent.mkdir()
+    path.write_bytes(cached)
+    client = _MediaClient(JPEG + b"new")
+    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", client)
+    p = _media_post(A1)
+    assert fetch_media([p], tmp_path) == []
+    assert client.calls == calls
+    assert p["media_files"][0]["path"] == str(path)
+    assert path.read_bytes() == (client.body if calls else cached)
+
+
+def test_media_size_cap_stops_reading(tmp_path, monkeypatch):
+    from io import BytesIO
+    from unittest.mock import Mock
+
+    import threadhoard.media as media_mod
+    import threadhoard.transport as transport
+
+    # The first chunk is a valid image prefix. A truncated body must not be saved.
+    cap = 65536
+    body = JPEG + b"\x00" * (3 * cap)
+    response = BytesIO(body)
+    response.status, response.headers, response.will_close = 200, {}, False
+    client = transport.KeepAliveHTTPS("pbs.twimg.com", 60)
+    client.conn = Mock()
+    client.conn.getresponse.return_value = response
+    monkeypatch.setattr(client, "_open", lambda: pytest.fail("unexpected connection"))
+    monkeypatch.setattr(transport, "BUDGET", FetchBudget())
+    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", client)
+    monkeypatch.setattr(media_mod, "MEDIA_MAX_BYTES", cap)
+    p = _media_post(A1)
+    notes = fetch_media([p], tmp_path)
+    assert cap < response.tell() < len(body)
+    assert any("could not be downloaded" in n for n in notes)
+    assert "media_files" not in p
+    assert list((tmp_path / A1).iterdir()) == []
+
+
+def test_media_file_cap_spans_posts(tmp_path, monkeypatch):
+    import threadhoard.media as media_mod
+
+    client = _MediaClient(JPEG)
+    monkeypatch.setattr(media_mod, "MEDIA_CLIENT", client)
+    monkeypatch.setattr(media_mod, "MEDIA_MAX_FILES", 1)
+    first, second = _media_post(A1), _media_post(A2)
+    notes = fetch_media([first, second], tmp_path)
+    assert any("run cap" in n for n in notes)
+    assert client.calls == 1
+    assert len(first["media_files"]) == 1
+    assert "media_files" not in second
 
 
 def test_media_notes_reach_thread_json(sample_thread):
