@@ -15,6 +15,7 @@ same code connects directly.
 import base64
 import http.client
 import os
+import time
 import urllib.request
 from urllib.parse import urlparse
 
@@ -27,7 +28,11 @@ USER_AGENT = (
 
 
 class BudgetExceeded(Exception):
-    """The run-wide fetch budget (requests / received bytes) is spent."""
+    """The run-wide fetch budget (requests / received bytes / time) is spent."""
+
+
+class DeadlineExceeded(BudgetExceeded):
+    """The run has no time left for a fallback or retry."""
 
 
 def _env_int(name: str, default: int) -> int:
@@ -38,26 +43,32 @@ def _env_int(name: str, default: int) -> int:
 
 
 class FetchBudget:
-    """One budget for a whole run: total HTTP requests and total
-    received bytes across every route (syndication, fallback, pages,
-    media). The defaults are runaway-protection ceilings, not tight
-    quotas; THREADHOARD_MAX_REQUESTS / THREADHOARD_MAX_BYTES override them.
+    """One budget for a whole run, covering HTTP requests, received
+    bytes and elapsed seconds across every route (syndication,
+    fallback, pages, media). The defaults guard against runaway runs.
+    THREADHOARD_MAX_REQUESTS, THREADHOARD_MAX_BYTES and
+    THREADHOARD_MAX_SECONDS override them.
     A run resets the budget when it starts (thread build, or a
     single-post fetch)."""
 
     def __init__(self):
         self.max_requests = _env_int("THREADHOARD_MAX_REQUESTS", 2000)
         self.max_bytes = _env_int("THREADHOARD_MAX_BYTES", 512 * 1024 * 1024)
-        self.requests = 0
-        self.bytes = 0
+        self.max_seconds = _env_int("THREADHOARD_MAX_SECONDS", 900)
+        self.reset()
 
     def reset(self):
         self.requests = 0
         self.bytes = 0
+        self._started = time.monotonic()
 
     def charge(self, nbytes: int = 0):
         self.requests += 1
         self.bytes += nbytes
+        if time.monotonic() - self._started >= self.max_seconds:
+            raise DeadlineExceeded(
+                f"time budget exhausted ({self.max_seconds} seconds)"
+            )
         if self.requests > self.max_requests:
             raise BudgetExceeded(
                 f"request budget exhausted ({self.max_requests} requests)"
