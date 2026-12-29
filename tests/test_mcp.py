@@ -11,9 +11,10 @@ def test_initialize_and_tools_list():
     assert r["result"]["protocolVersion"] == mcp.PROTOCOL_VERSION
     r = mcp.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     names = [t["name"] for t in r["result"]["tools"]]
-    assert names == ["fetch_post", "fetch_thread"]
-    for t in r["result"]["tools"]:
+    assert names == ["fetch_post", "fetch_thread", "fetch_batch"]
+    for t in r["result"]["tools"][:2]:
         assert t["inputSchema"]["required"] == ["target"]
+    assert r["result"]["tools"][2]["inputSchema"]["required"] == ["targets"]
 
 
 def test_notification_and_unknown_method():

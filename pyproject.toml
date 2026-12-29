@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "threadhoard"
-version = "0.3.2"
+version = "0.4.0"
 description = "Archive an X (Twitter) post, thread, note or article as Markdown or JSON — no account, no API key, no browser."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -23,7 +23,7 @@ threadhoard = "threadhoard.cli:main"
 threadhoard-mcp = "threadhoard.mcp_server:main"
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = ["pytest>=7", "jsonschema>=4.18,<5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
