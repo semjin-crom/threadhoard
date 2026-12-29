@@ -24,6 +24,13 @@ If the `threadhoard` MCP server is connected, use its tools:
 - `fetch_thread` — the whole thread from any post in it (walks up to
   the root, extends the author's self-reply chain, recovers long-form
   text, follows quotes). Args: `target`, `format`, `download_media`.
+- `fetch_batch` — up to 32 posts by URL or ID in one call, fetched
+  sequentially under one shared budget. Args: `targets`, `mode`
+  (`post` default, or `thread`), `no_fallback`. Returns one JSON
+  envelope with a per-item result; one item's failure does not fail
+  the others. Use it when you need several independent posts at
+  once (existence checks, comparisons) instead of calling
+  `fetch_post` repeatedly.
 
 Register it with your agent (stdio transport):
 
@@ -45,6 +52,7 @@ threadhoard <url> --mode post                       # single post only
 threadhoard <url> --format json                     # JSON + diagnostics
 threadhoard <url> --format digest                   # compact one-shot text
 threadhoard <url> --media                           # also download photos
+threadhoard --batch <id1> <id2> ...                 # up to 32 posts, one JSON envelope
 ```
 
 Exit codes: `0` ok (the archive may still be partial — check the

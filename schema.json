@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Threadhoard JSON archive v1.0.0",
+  "description": "JSON output from to_json (thread) or post_json (single post). Validates structure and declared field types, not completeness, authenticity, retrieval policy or cross-post linkage.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/threadArchive"
+    },
+    {
+      "$ref": "#/$defs/postArchive"
+    }
+  ],
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Wire contract version, independent of the package version."
+    },
+    "postId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "String identifier; do not convert to a JSON number."
+    },
+    "nullablePostId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/postId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "transport": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Observed retrieval route, or unknown when not recorded."
+    },
+    "textStatus": {
+      "enum": [
+        "complete",
+        "truncated",
+        "partial",
+        "unknown"
+      ]
+    },
+    "parentStatus": {
+      "enum": [
+        "known",
+        "inferred",
+        "unknown"
+      ]
+    },
+    "mediaFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string"
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "height": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "medium_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": true
+    },
+    "mediaFiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mediaFile"
+      }
+    },
+    "post": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/postId"
+        },
+        "author": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "is_note": {
+          "type": "boolean"
+        },
+        "is_article": {
+          "type": "boolean"
+        },
+        "article_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note_completed": {
+          "type": "boolean"
+        },
+        "parent": {
+          "$ref": "#/$defs/nullablePostId"
+        },
+        "transport": {
+          "$ref": "#/$defs/transport"
+        },
+        "text_status": {
+          "$ref": "#/$defs/textStatus"
+        },
+        "parent_status": {
+          "$ref": "#/$defs/parentStatus"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "favorite_count": {
+          "$ref": "#/$defs/count"
+        },
+        "media": {
+          "$ref": "#/$defs/mediaFiles"
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "created_at",
+        "text",
+        "is_note",
+        "is_article",
+        "article_title",
+        "note_completed",
+        "parent",
+        "transport",
+        "text_status",
+        "parent_status",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "reply": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/post"
+        },
+        {
+          "not": {
+            "required": [
+              "favorite_count"
+            ]
+          }
+        }
+      ]
+    },
+    "quoted": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/postId"
+        },
+        "author": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "quote_of": {
+          "$ref": "#/$defs/nullablePostId"
+        },
+        "quoted_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/postId"
+          }
+        },
+        "transport": {
+          "$ref": "#/$defs/transport"
+        },
+        "text_status": {
+          "$ref": "#/$defs/textStatus"
+        },
+        "parent_status": {
+          "$ref": "#/$defs/parentStatus"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "favorite_count": {
+          "$ref": "#/$defs/count"
+        },
+        "media": {
+          "$ref": "#/$defs/mediaFiles"
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "text",
+        "quote_of",
+        "quoted_by",
+        "transport",
+        "text_status",
+        "parent_status",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "object",
+          "properties": {
+            "complete": {
+              "$ref": "#/$defs/count"
+            },
+            "truncated": {
+              "$ref": "#/$defs/count"
+            },
+            "partial": {
+              "$ref": "#/$defs/count"
+            },
+            "unknown": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "complete",
+            "truncated",
+            "partial",
+            "unknown"
+          ],
+          "additionalProperties": false
+        },
+        "parents": {
+          "type": "object",
+          "properties": {
+            "known": {
+              "$ref": "#/$defs/count"
+            },
+            "inferred": {
+              "$ref": "#/$defs/count"
+            },
+            "unknown": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "known",
+            "inferred",
+            "unknown"
+          ],
+          "additionalProperties": false
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "expanded": {
+              "$ref": "#/$defs/count"
+            },
+            "unexpanded": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "expanded",
+            "unexpanded"
+          ],
+          "additionalProperties": false
+        },
+        "replies": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "$ref": "#/$defs/count"
+            },
+            "total_known": {
+              "const": false
+            }
+          },
+          "required": [
+            "observed",
+            "total_known"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "text",
+        "parents",
+        "links",
+        "replies"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "object",
+      "properties": {
+        "chain_ok": {
+          "type": "boolean"
+        },
+        "root_reached": {
+          "type": "boolean"
+        },
+        "walk_stopped_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "budget_exceeded": {
+          "type": "boolean"
+        },
+        "start_included": {
+          "type": "boolean"
+        },
+        "notes_completed": {
+          "$ref": "#/$defs/count"
+        },
+        "tco_remaining": {
+          "$ref": "#/$defs/count"
+        },
+        "start_page_ok": {
+          "type": "boolean"
+        },
+        "uncompleted_longform": {
+          "$ref": "#/$defs/count"
+        },
+        "transports": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "quotes": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "$ref": "#/$defs/count"
+            },
+            "refetched": {
+              "$ref": "#/$defs/count"
+            },
+            "embedded_only": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "total",
+            "refetched",
+            "embedded_only"
+          ],
+          "additionalProperties": false
+        },
+        "media_notes": {
+          "$ref": "#/$defs/strings"
+        }
+      },
+      "required": [
+        "chain_ok",
+        "root_reached",
+        "walk_stopped_reason",
+        "budget_exceeded",
+        "start_included",
+        "notes_completed",
+        "tco_remaining",
+        "start_page_ok",
+        "uncompleted_longform",
+        "transports",
+        "status",
+        "quotes",
+        "media_notes"
+      ],
+      "additionalProperties": false
+    },
+    "threadArchive": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "content_notice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_id": {
+          "$ref": "#/$defs/postId"
+        },
+        "root_id": {
+          "$ref": "#/$defs/nullablePostId"
+        },
+        "earliest_observed_id": {
+          "$ref": "#/$defs/nullablePostId"
+        },
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "posts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/post"
+          }
+        },
+        "ancestors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/post"
+          }
+        },
+        "replies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reply"
+          }
+        },
+        "quoted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quoted"
+          }
+        },
+        "excluded": {
+          "$ref": "#/$defs/count"
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/diagnostics"
+        }
+      },
+      "required": [
+        "schema_version",
+        "content_notice",
+        "start_id",
+        "root_id",
+        "earliest_observed_id",
+        "author",
+        "posts",
+        "ancestors",
+        "replies",
+        "quoted",
+        "excluded",
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    },
+    "postArchive": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "content_notice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "posts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/post"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "media_notes": {
+          "$ref": "#/$defs/strings"
+        }
+      },
+      "required": [
+        "schema_version",
+        "content_notice",
+        "posts",
+        "media_notes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

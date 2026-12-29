@@ -5,8 +5,11 @@ Usage:
           [--mode thread|post] [--media] [--media-dir DIR]
           [--no-fallback] [--output PATH]
 
-Exit codes: 0 ok, 2 bad target, 3 start post unavailable,
-4 fetch failed.
+  threadhoard --batch <target> [<target> ...] [--mode post|thread]
+          [--no-fallback] [--output PATH]
+Batch returns one JSON envelope, even when individual items fail.
+Exit codes: 0 ok, 2 bad target/arguments, 3 start post unavailable (single),
+4 fetch failed or batch not fully successful.
 """
 
 import argparse
@@ -15,6 +18,7 @@ import os
 import sys
 from datetime import datetime
 
+from .batch import fetch_batch
 from .media import DEFAULT_MEDIA_DIR, fetch_media
 from .render import (
     _fav_suffix,
@@ -142,13 +146,15 @@ def main(argv=None) -> int:
     )
     ap.add_argument(
         "target",
-        help="status URL (x/twitter/fxtwitter/vxtwitter/oembed) or bare post ID",
+        nargs="+",
+        help="status URL (x/twitter/fxtwitter/vxtwitter/oembed) or bare post ID; multiple require --batch",
     )
+    ap.add_argument("--batch", action="store_true", help="sequential JSON batch (up to 32 targets, one shared budget)")
     ap.add_argument(
         "--format",
         choices=["md", "json", "digest"],
-        default="md",
-        help="output format: md = archive Markdown with YAML front matter (default), "
+        default=None,
+        help="output format: md = archive Markdown with YAML front matter (single default), "
         "json = structured JSON, digest = compact plain-text digest",
     )
     ap.add_argument(
@@ -159,8 +165,8 @@ def main(argv=None) -> int:
     ap.add_argument(
         "--mode",
         choices=["thread", "post"],
-        default="thread",
-        help="thread builds the whole author thread (default). post reads only the "
+        default=None,
+        help="thread builds the whole author thread (single default). post reads only the "
         "one post via syndication, with no page fetch.",
     )
     ap.add_argument(
@@ -190,9 +196,29 @@ def main(argv=None) -> int:
     if args.json:
         args.format = "json"
 
-    target = status_target(args.target)
+    if args.batch:
+        if args.format not in (None, "json") or args.media:
+            print("error: batch supports JSON output only and no media downloads", file=sys.stderr)
+            return 2
+        try:
+            batch = fetch_batch(
+                args.target, mode=args.mode or "post",
+                no_fallback=True if args.no_fallback else None,
+            )
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        _emit(json.dumps(batch, ensure_ascii=False, indent=2), args.output)
+        return 0 if batch["ok"] else 4
+    if len(args.target) != 1:
+        print("error: multiple targets require --batch", file=sys.stderr)
+        return 2
+    args.format = args.format or "md"
+    args.mode = args.mode or "thread"
+    single = args.target[0]
+    target = status_target(single)
     if target is None:
-        print(f"error: not an X status URL or post ID: {args.target}", file=sys.stderr)
+        print(f"error: not an X status URL or post ID: {single}", file=sys.stderr)
         return 2
     _author_hint, start_id = target
 

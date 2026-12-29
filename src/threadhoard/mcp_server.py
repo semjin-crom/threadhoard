@@ -9,6 +9,7 @@ out, with the same completeness diagnostics the CLI reports.
 Tools:
   fetch_post   one post by URL or ID
   fetch_thread full thread assembly by URL or ID of any post in it
+  fetch_batch  sequential list of URLs or IDs, one shared budget, JSON envelope
 """
 
 import json
@@ -16,6 +17,7 @@ import sys
 from datetime import datetime
 
 from . import __version__
+from .batch import MAX_TARGETS, fetch_batch
 from .media import DEFAULT_MEDIA_DIR, fetch_media
 from .render import (
     _fav_suffix,
@@ -99,6 +101,27 @@ TOOLS = [
             "required": ["target"],
         },
     },
+    {
+        "name": "fetch_batch",
+        "description": (
+            "Fetch up to 32 X post IDs/URLs in order with one shared budget. "
+            "Returns a JSON envelope with per-item successes, failures and skipped items. "
+            "Default mode is post; thread mode is optional. No media downloads."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "targets": {
+                    "type": "array", "minItems": 1, "maxItems": MAX_TARGETS,
+                    "items": {"type": "string"},
+                },
+                "mode": {"type": "string", "enum": ["post", "thread"], "default": "post"},
+                "no_fallback": _NO_FALLBACK_SCHEMA,
+            },
+            "required": ["targets"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -111,6 +134,23 @@ def _text_result(text: str, is_error: bool = False) -> dict:
 
 
 def call_tool(name: str, arguments: dict) -> dict:
+    if name == "fetch_batch":
+        args = arguments or {}
+        if not isinstance(args, dict):
+            return _text_result("error: batch arguments must be an object", is_error=True)
+        if set(args) - {"targets", "mode", "no_fallback"}:
+            return _text_result("error: unsupported batch option", is_error=True)
+        try:
+            result = fetch_batch(
+                args.get("targets"), mode=args.get("mode", "post"),
+                no_fallback=args.get("no_fallback"),
+            )
+        except ValueError as e:
+            return _text_result(f"error: {e}", is_error=True)
+        return _text_result(
+            json.dumps(result, ensure_ascii=False, indent=2),
+            is_error=result["with_data"] == 0,
+        )
     target = (arguments or {}).get("target") or ""
     fmt = (arguments or {}).get("format") or "md"
     # Strict mode: an explicit argument outranks the

@@ -62,6 +62,40 @@ class FetchBudget:
         self.bytes = 0
         self._started = time.monotonic()
 
+    def boundary_reason(self):
+        """Return why another fetch cannot start, or None.
+
+        Reaching a limit exactly does not invalidate an already read response.
+        As before, bytes are charged after reading, and transport failures
+        before a response are not counted as completed requests.
+        """
+        if time.monotonic() - self._started >= self.max_seconds:
+            return "time"
+        if self.requests >= self.max_requests:
+            return "requests"
+        if self.bytes >= self.max_bytes:
+            return "bytes"
+        return None
+
+    def snapshot(self):
+        return {
+            "requests": self.requests,
+            "bytes": self.bytes,
+            "elapsed_seconds": round(time.monotonic() - self._started, 3),
+            "max_requests": self.max_requests,
+            "max_bytes": self.max_bytes,
+            "max_seconds": self.max_seconds,
+            "boundary_reason": self.boundary_reason(),
+        }
+
+    def check_available(self):
+        """Prevent a further request once a budget boundary is known."""
+        reason = self.boundary_reason()
+        if reason == "time":
+            raise DeadlineExceeded("time budget exhausted")
+        if reason is not None:
+            raise BudgetExceeded(f"{reason} budget exhausted")
+
     def charge(self, nbytes: int = 0):
         self.requests += 1
         self.bytes += nbytes
@@ -144,6 +178,7 @@ class KeepAliveHTTPS:
     def _get_once(self, path: str, headers: dict):
         for attempt in range(2):
             try:
+                BUDGET.check_available()
                 if self.conn is None:
                     self._open()
                 self.conn.request("GET", path, headers=headers)
@@ -172,6 +207,7 @@ class KeepAliveHTTPS:
         failure at the caller."""
         for attempt in range(2):
             try:
+                BUDGET.check_available()
                 if self.conn is None:
                     self._open()
                 self.conn.request("GET", path, headers=headers)

@@ -165,9 +165,11 @@ def _merge_fx_chain(t: Thread, seen: set, confirmed: set) -> None:
     t.posts.sort(key=lambda p: id_cmp_key(p["id"]))
 
 
-def build(start_id: str, no_fallback=None) -> Thread:
+def build(start_id: str, no_fallback=None, *, reset_budget=True) -> Thread:
+    """Build one thread. Batch callers own the single shared budget reset."""
     t0 = time.time()
-    BUDGET.reset()
+    if reset_budget:
+        BUDGET.reset()
     t = Thread(start_id)
     seen = set()
     confirmed = set()
