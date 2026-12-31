@@ -76,7 +76,7 @@ def test_digest_format(sample_thread):
 
 def test_json_schema(sample_thread):
     data = to_json(sample_thread)
-    assert data["schema_version"] == "1.0.0"
+    assert data["schema_version"] == "1.1.0"
     assert data["start_id"] == "2000000000000000002"
     assert data["root_id"] == "2000000000000000001"
     assert data["author"] == "alice"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Threadhoard JSON archive v1.0.0",
+  "title": "Threadhoard JSON archive v1.1.0",
   "description": "JSON output from to_json (thread) or post_json (single post). Validates structure and declared field types, not completeness, authenticity, retrieval policy or cross-post linkage.",
   "oneOf": [
     {
@@ -13,7 +13,7 @@
   "$defs": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.0.0",
+      "const": "1.1.0",
       "description": "Wire contract version, independent of the package version."
     },
     "postId": {
@@ -355,6 +355,9 @@
         "budget_exceeded": {
           "type": "boolean"
         },
+        "rate_limited": {
+          "type": "boolean"
+        },
         "start_included": {
           "type": "boolean"
         },
@@ -411,6 +414,7 @@
         "root_reached",
         "walk_stopped_reason",
         "budget_exceeded",
+        "rate_limited",
         "start_included",
         "notes_completed",
         "tco_remaining",
