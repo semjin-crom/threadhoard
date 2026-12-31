@@ -1,7 +1,9 @@
 """Synthetic regressions for the shared, serial batch contract."""
 
 import json
+from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -108,6 +110,178 @@ def test_request_budget_spent_at_boundary(monkeypatch, budget):
     assert got["ok_count"] == 2 and got["skipped_count"] == 1
     assert got["budget"]["requests"] == 2
     assert got["stop_reason"] == "budget_exceeded"
+
+
+@pytest.mark.parametrize("failure,kind", [
+    ("denied", "denied"), ("invalid_schema", "invalid_schema"),
+    ("explode", "fetch_failed"), ("rate_limited", "rate_limited"),
+])
+def test_last_allowed_failure_keeps_its_kind(monkeypatch, budget, failure, kind):
+    budget.max_requests = 1
+    calls = fake_post(monkeypatch, budget, {A: failure})
+    got = batch.fetch_batch([A, B])
+    assert calls == [(A, None)]
+    assert got["items"][0]["error"]["kind"] == kind
+    stop = "rate_limited" if kind == "rate_limited" else "budget_exceeded"
+    assert got["stop_reason"] == got["items"][1]["error"]["kind"] == stop
+    assert got["items"][1]["status"] == "skipped"
+
+
+@pytest.fixture
+def http(monkeypatch, budget):
+    """Queue responses below the real clients, including transport preflight."""
+    calls = []
+    responses = []
+
+    def respond(status, body=b""):
+        if isinstance(body, dict):
+            body = json.dumps(body).encode()
+        res = BytesIO(body)
+        res.status, res.headers, res.will_close = status, {}, True
+        responses.append(res)
+
+    def connect(client):
+        if not responses:
+            pytest.fail(f"unexpected HTTP request to {client.host}")
+        conn = Mock()
+        conn.request.side_effect = lambda method, path, headers: calls.append(path)
+        conn.getresponse.return_value = responses.pop(0)
+        client.conn = conn
+
+    monkeypatch.setattr(transport.KeepAliveHTTPS, "_open", connect)
+    monkeypatch.setattr(batch.SYND, "last_error", None)
+    monkeypatch.setattr(transport.time, "sleep", lambda _: pytest.fail("unexpected retry"))
+    monkeypatch.delenv("THREADHOARD_NO_FALLBACK", raising=False)
+    return respond, calls
+
+
+@pytest.mark.parametrize("strict", [True, False])
+def test_404_at_boundary_only_skips_next_target(http, budget, strict):
+    respond, calls = http
+    budget.max_requests = 2
+    respond(200, {"id_str": A})
+    respond(404)
+    got = batch.fetch_batch([A, B, C], no_fallback=strict)
+    assert len(calls) == 2
+    assert [r["status"] for r in got["items"]] == ["ok", "error", "skipped"]
+    assert got["items"][1]["error"]["kind"] == "unavailable"
+    assert got["items"][2]["error"]["kind"] == got["stop_reason"] == "budget_exceeded"
+
+
+def test_failure_on_final_target_does_not_invent_budget_stop(http, budget):
+    respond, calls = http
+    budget.max_requests = 1
+    respond(404)
+    got = batch.fetch_batch([A])
+    assert len(calls) == 1 and got["stop_reason"] is None
+    assert got["items"][0]["error"]["kind"] == "unavailable"
+
+
+@pytest.mark.parametrize("route", ["start", "parent", "reply", "quote", "page", "fx_status", "fx_chain"])
+def test_429_stops_every_route_and_keeps_thread(http, route):
+    respond, calls = http
+    start = {"id_str": B, "text": "body", "quoted_tweet": {"id_str": A, "text": "embedded"}}
+    if route == "parent":
+        start.update(in_reply_to_status_id_str=A, note_tweet={})
+    if route.startswith("fx_"):
+        respond(403)
+        if route == "fx_chain":
+            respond(200, {"status": {"id": B, "text": "body", "replying_to": None}})
+    elif route != "start":
+        respond(200, start)
+        if route in ("reply", "quote"):
+            respond(200, f'"rest_id":"{C}"'.encode() if route == "reply" else b"<html>")
+    respond(429)
+    got = batch.fetch_batch([B, C], mode="thread")
+    first, skipped = got["items"]
+    assert first["error"]["kind"] == got["stop_reason"] == "rate_limited"
+    assert skipped["status"] == "skipped" and skipped["error"]["kind"] == "rate_limited"
+    assert not got["ok"] and got["budget"]["requests"] == len(calls)
+    if route in ("start", "fx_status"):
+        assert first["status"] == "error" and got["with_data"] == 0
+        return
+    assert first["status"] == "partial" and got["with_data"] == got["partial_count"] == 1
+    data = first["data"]
+    assert data["posts"][0]["text"] == "body"
+    diag = data["diagnostics"]
+    assert not diag["budget_exceeded"]
+    assert diag["walk_stopped_reason"] == ("fetch_failed" if route == "parent" else "root")
+    if route != "fx_chain":
+        assert data["quoted"][0]["text"] == "embedded"
+        assert diag["quotes"]["embedded_only"] == 1
+    if route == "parent":
+        assert diag["uncompleted_longform"] == 1 and not diag["start_page_ok"]
+    if route == "reply":
+        assert C in calls[-1]
+
+
+@pytest.mark.parametrize("code", [429, "429"])
+def test_fxembed_body_429_stops_post_batch(http, code):
+    respond, calls = http
+    respond(403)
+    respond(200, {"code": code})
+    got = batch.fetch_batch([A, B])
+    assert len(calls) == 2
+    assert got["items"][0]["error"]["kind"] == got["stop_reason"] == "rate_limited"
+    assert got["skipped_count"] == 1
+
+
+def test_render_error_does_not_cancel_a_rate_limit(http, monkeypatch):
+    respond, calls = http
+    respond(200, {"id_str": A})
+    respond(429)
+    monkeypatch.setattr(batch, "to_json", Mock(side_effect=ValueError("shape changed")))
+    got = batch.fetch_batch([A, B], mode="thread")
+    assert got["items"][0]["error"]["kind"] == "fetch_failed"
+    assert got["stop_reason"] == "rate_limited"
+    assert got["skipped_count"] == 1 and len(calls) == 2
+
+
+def test_fx_chain_budget_cut_does_not_retry_or_drop_data(http, budget):
+    respond, calls = http
+    budget.max_requests = 2
+    respond(403)
+    respond(200, {"status": {"id": A, "text": "body", "replying_to": None}})
+    got = batch.fetch_batch([A, B], mode="thread")
+    assert len(calls) == 2
+    assert [row["status"] for row in got["items"]] == ["partial", "skipped"]
+    assert got["items"][0]["data"]["diagnostics"]["budget_exceeded"]
+    assert got["items"][0]["data"]["posts"][0]["text"] == "body"
+
+
+@pytest.mark.parametrize("limit", ["requests", "bytes", "fx_bytes"])
+def test_quote_budget_preserves_refetched_and_embedded_data(http, budget, limit):
+    respond, calls = http
+    respond(200, {"id_str": A, "text": "root", "quoted_tweet": {"id_str": B}})
+    respond(200, b"<html>")
+    respond(200, {"id_str": B, "text": "refetched", "quoted_tweet": {"id_str": C, "text": "inner"}})
+    if limit == "requests":
+        budget.max_requests = 3
+    else:
+        if limit == "fx_bytes":
+            respond(503)
+        respond(200, b"x" * budget.max_bytes)
+    got = batch.fetch_batch([A], mode="thread")
+    (row,) = got["items"]
+    assert row["status"] == "partial" and not got["ok"]
+    assert got["stop_reason"] == row["error"]["kind"] == "budget_exceeded"
+    assert len(calls) == {"requests": 3, "bytes": 4, "fx_bytes": 5}[limit]
+    data = row["data"]
+    assert data["diagnostics"]["budget_exceeded"]
+    assert data["diagnostics"]["quotes"] == {"total": 2, "refetched": 1, "embedded_only": 1}
+    assert [(q["text"], q["quoted_by"]) for q in data["quoted"]] == [
+        ("refetched", [A]), ("inner", [B]),
+    ]
+
+
+def test_thread_finishing_on_last_response_is_ok(http, budget):
+    respond, calls = http
+    budget.max_requests = 2
+    respond(200, {"id_str": A})
+    respond(200, b"<html>")
+    got = batch.fetch_batch([A], mode="thread")
+    assert len(calls) == 2 and got["ok"] and got["stop_reason"] is None
+    assert not got["items"][0]["data"]["diagnostics"]["budget_exceeded"]
 
 
 def test_byte_budget_overrun_stops_and_preserves_previous(monkeypatch, budget):

@@ -158,33 +158,27 @@ def collect_notes(t) -> list:
             "conversation was confirmed. The earliest post shown is the "
             "earliest observed, not a confirmed root."
         )
+    if getattr(t, "rate_limited", False):
+        notes.append("fetching stopped at a rate limit (rate_limited, HTTP 429).")
     if getattr(t, "budget_exceeded", False):
+        limit = "time" if getattr(t, "deadline_exceeded", False) else "requests / bytes"
         notes.append(
-            "the fetch budget (requests / bytes) was exhausted, so the "
+            f"the fetch budget ({limit}) was exhausted, so the "
             "archive stops here; more posts may exist."
         )
-    if "fxembed" in transports_of(t):
-        body = list(t.posts) + list(t.ancestors) + list(t.replies)
-        if any(p.get("parent_status") == "unknown" for p in body):
-            notes.append(
-                "some posts were fetched through the FxEmbed fallback because "
-                "the syndication endpoint failed. For those posts the fallback "
-                "did not expose the parent post ID, so their parent linkage "
-                "is unknown and chains through them may stop early."
-            )
-        elif any(p.get("parent_status") == "inferred" for p in body):
-            notes.append(
-                "some posts were fetched through the FxEmbed fallback because "
-                "the syndication endpoint failed. Some of their parent links "
-                "were inferred from the fallback's thread order rather than "
-                "supplied directly, and are reported as inferred."
-            )
-        else:
-            notes.append(
-                "some posts were fetched through the FxEmbed fallback because "
-                "the syndication endpoint failed. Their parent linkage comes "
-                "from the fallback's thread data."
-            )
+    fx_parents = {
+        _parent_bucket(p) for p in _all_items(t) if p.get("transport") == "fxembed"
+    }
+    if fx_parents:
+        note = (
+            "some posts were fetched through the FxEmbed fallback because "
+            "the syndication endpoint failed."
+        )
+        if "unknown" in fx_parents:
+            note += " For some posts the parent linkage is unknown and chains may stop early."
+        if "inferred" in fx_parents:
+            note += " Some parent links were inferred from the fallback's thread order."
+        notes.append(note)
     if t.uncompleted_longform:
         notes.append(
             f"{t.uncompleted_longform} long-form post(s) could not be completed "
@@ -245,7 +239,7 @@ def post_notes(p: dict) -> list:
 def render(t) -> str:
     head = (
         f"[threadhoard] @{t.posts[0]['author']} / {len(t.posts)} posts / "
-        f"root={t.posts[0]['id']} / start={t.start_id}"
+        f"root={confirmed_root_id(t) or '?'} / start={t.start_id}"
     )
     lines = [head]
     for i, p in enumerate(t.posts):

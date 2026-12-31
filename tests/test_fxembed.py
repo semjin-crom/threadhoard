@@ -84,6 +84,13 @@ def test_mapping_feeds_to_tweet():
     assert p["quotes"][0]["author"] == "dave"
 
 
+def test_missing_fx_text_is_unknown_for_post_and_quote():
+    p = to_tweet(to_syndication({"id": "1", "quote": {"id": "2"}}))
+    for item in (p, p["quotes"][0]):
+        assert item["text"] == ""
+        assert item["text_unknown"] and not item["text_complete"]
+
+
 def test_fxembed_fetch_ok_and_mismatch():
     fx = FxEmbed(StubClient(200, {"status": FX_STATUS}))
     got = fx.fetch("2000000000000000002")

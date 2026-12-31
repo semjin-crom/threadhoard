@@ -1,7 +1,7 @@
 """Missing-data diagnostics for synthetic threads assembled without fetching."""
 
 from tests.conftest import make_post
-from threadhoard.render import collect_notes, render_markdown, to_json
+from threadhoard.render import collect_notes, render, render_markdown, to_json
 from threadhoard.thread import Thread
 
 FIRST = "2000000000000000001"
@@ -30,6 +30,7 @@ def test_missing_parent():
     assert diag["walk_stopped_reason"] == "fetch_failed"
     assert data["root_id"] is None
     assert data["earliest_observed_id"] == SECOND
+    assert f"root={SECOND}" not in render(t).splitlines()[0]
     notes = "\n".join(collect_notes(t))
     assert (
         "upward walk stopped (fetch_failed) before the root of the conversation "
@@ -92,3 +93,8 @@ def test_unknown_fxembed_parent():
     diag = to_json(t)["diagnostics"]
     assert diag["status"]["parents"]["unknown"] == 1
     assert "parent linkage is unknown" in "\n".join(collect_notes(t))
+
+
+def test_fallback_quote_does_not_imply_known_parent(sample_thread):
+    sample_thread.quoted[0].update(transport="fxembed", parent_status="unknown")
+    assert "parent linkage is unknown" in "\n".join(collect_notes(sample_thread))

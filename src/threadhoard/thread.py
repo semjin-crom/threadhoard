@@ -17,7 +17,7 @@ from .page import (
     note_full_text,
 )
 from .syndication import SYND, to_tweet
-from .transport import BUDGET, BudgetExceeded
+from .transport import BUDGET, BudgetExceeded, DeadlineExceeded, RateLimited
 from .util import dlog, id_cmp_key
 
 MAX_HOPS = 12
@@ -62,7 +62,35 @@ class Thread:
         self.walk_stopped_reason = "unknown"
         self.root_post_id = None
         self.budget_exceeded = False
+        self.deadline_exceeded = False
+        self.rate_limited = False
         self.quotes_refetched = 0
+
+    @property
+    def _stopped(self):
+        return self.budget_exceeded or self.rate_limited
+
+    def _record_stop(self, exc):
+        self.budget_exceeded = isinstance(exc, BudgetExceeded)
+        self.deadline_exceeded = isinstance(exc, DeadlineExceeded)
+        self.rate_limited = isinstance(exc, RateLimited)
+
+
+def _fetch_post(t, post_id, no_fallback, *, quote=False):
+    """Keep the syndication failure kind until the walk can act on it."""
+    j = SYND.fetch(post_id, no_fallback=no_fallback)
+    if j and "__status" not in j:
+        return j
+    kind = getattr(SYND, "last_error", None) or "unavailable"
+    if j and j.get("__status") == 429:
+        kind = "rate_limited"
+    if not t.posts:
+        raise StartUnavailable(kind)
+    if not quote:  # Failed quote refetches still have an embedded copy.
+        t.excluded += 1
+    if kind == "rate_limited":
+        raise RateLimited
+    return None
 
 
 def adopt(t: Thread, post: dict, seen: set, confirmed: set) -> bool:
@@ -92,9 +120,8 @@ def adopt(t: Thread, post: dict, seen: set, confirmed: set) -> bool:
 def probe(t: Thread, ids: list, seen: set, confirmed: set, no_fallback=None) -> int:
     added = 0
     for post_id in ids:
-        j = SYND.fetch(post_id, no_fallback=no_fallback)
-        if not j or "__status" in j:
-            t.excluded += 1
+        j = _fetch_post(t, post_id, no_fallback)
+        if not j:
             seen.add(post_id)
             continue
         if adopt(t, to_tweet(j), seen, confirmed):
@@ -195,13 +222,14 @@ def build(start_id: str, no_fallback=None, *, reset_budget=True) -> Thread:
     while cur and cur not in seen and len(t.posts) < 500:
         seen.add(cur)
         try:
-            j = SYND.fetch(cur, no_fallback=no_fallback)
-        except BudgetExceeded:
-            t.budget_exceeded = True
-            reason = "budget"
+            j = _fetch_post(t, cur, no_fallback)
+        except (BudgetExceeded, RateLimited) as exc:
+            if not t.posts:
+                raise
+            t._record_stop(exc)
+            reason = "budget" if t.budget_exceeded else "fetch_failed"
             break
-        if not j or "__status" in j:
-            t.excluded += 1
+        if not j:
             reason = "fetch_failed"
             break
         post = to_tweet(j)
@@ -220,7 +248,7 @@ def build(start_id: str, no_fallback=None, *, reset_budget=True) -> Thread:
             reason = "root"
     t.walk_stopped_reason = reason
     if not t.posts:
-        raise StartUnavailable(getattr(SYND, "last_error", None) or "unavailable")
+        raise StartUnavailable("unavailable")
     t.posts.sort(key=lambda p: id_cmp_key(p["id"]))
     dlog(f"up-walk: start={start_id} posts={len(t.posts)} stopped={reason}")
 
@@ -236,13 +264,13 @@ def build(start_id: str, no_fallback=None, *, reset_budget=True) -> Thread:
     # supply the down-chain. Skipped entirely when every post came
     # through syndication, so a healthy direct route never gets a
     # fallback layered on top of it.
-    if any(
+    if not t._stopped and any(
         p.get("transport") == "fxembed" for p in t.posts + t.ancestors
     ):
         try:
             _merge_fx_chain(t, seen, confirmed)
-        except BudgetExceeded:
-            t.budget_exceeded = True
+        except (BudgetExceeded, RateLimited) as exc:
+            t._record_stop(exc)
 
     # Settle the root claim now that the fallback merge had its
     # chance to upgrade unknown linkages: the terminal post of the
@@ -266,20 +294,25 @@ def build(start_id: str, no_fallback=None, *, reset_budget=True) -> Thread:
         (p for p in t.ancestors if p["id"] == start_id), None
     )
     start_html = ""
-    if start_post:
-        if not t.budget_exceeded:
-            try:
-                start_html = load_page(start_id, start_post["author"])
-            except BudgetExceeded:
-                t.budget_exceeded = True
-                start_html = ""
-        t.start_page_ok = bool(start_html)
-
-    if not t.budget_exceeded:
+    t.start_page_ok = False
+    if not t._stopped:
         try:
+            if start_post:
+                start_html = load_page(start_id, start_post["author"])
+                t.start_page_ok = bool(start_html)
             _extend_and_complete(t, seen, confirmed, load_page, start_html, no_fallback=no_fallback)
-        except BudgetExceeded:
-            t.budget_exceeded = True
+        except (BudgetExceeded, RateLimited) as exc:
+            t._record_stop(exc)
+
+    # Finalize what we have even when the walk stopped before completion.
+    t.uncompleted_longform = sum(
+        1 for p in t.posts
+        if (p["is_note"] or p["is_article"])
+        and not p["full_text"] and not p["text_complete"]
+    )
+    t.posts.sort(key=lambda p: id_cmp_key(p["id"]))
+    t.replies.sort(key=lambda p: id_cmp_key(p["id"]))
+    _collect_quotes(t, no_fallback)
 
     dlog(f"build total: ms={int((time.time() - t0) * 1000)}")
     return t
@@ -337,8 +370,6 @@ def _extend_and_complete(t: Thread, seen: set, confirmed: set, load_page, start_
                 p["text_partial"] = partial
                 p["text_complete"] = not partial
                 dlog(f"article completed: {p['id']} -> {len(full)} chars partial={partial}")
-            else:
-                t.uncompleted_longform += 1
             continue
         if not p["is_note"]:
             continue
@@ -356,12 +387,9 @@ def _extend_and_complete(t: Thread, seen: set, confirmed: set, load_page, start_
                 if link["tco"] not in seen_links:
                     p["links"].append(link)
             dlog(f"note completed: {p['id']} {len(p['text'])} -> {len(full)}")
-        else:
-            t.uncompleted_longform += 1
 
-    t.posts.sort(key=lambda p: id_cmp_key(p["id"]))
-    t.replies.sort(key=lambda p: id_cmp_key(p["id"]))
 
+def _collect_quotes(t: Thread, no_fallback) -> None:
     # Follow quotes until no new quote appears. Every reference is
     # kept: when two posts quote the same post, the quoted entry
     # carries all of its quoters in quoted_by instead of letting the
@@ -387,14 +415,18 @@ def _extend_and_complete(t: Thread, seen: set, confirmed: set, load_page, start_
             note_quote(q, p["id"])
     done = set()
     i = 0
-    while i < len(order):
+    while not t._stopped and i < len(order):
         qid = order[i]
         i += 1
         if qid in done:
             continue
         done.add(qid)
-        j = SYND.fetch(qid, no_fallback=no_fallback)
-        if j and "__status" not in j:
+        try:
+            j = _fetch_post(t, qid, no_fallback, quote=True)
+        except (BudgetExceeded, RateLimited) as exc:
+            t._record_stop(exc)
+            break
+        if j:
             entry = info[qid]
             entry["refetched"] = True
             shaped = to_tweet(j)
