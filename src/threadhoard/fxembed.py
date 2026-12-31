@@ -43,7 +43,7 @@ import json
 import time
 
 from . import __version__
-from .transport import DeadlineExceeded, KeepAliveHTTPS
+from .transport import BudgetExceeded, KeepAliveHTTPS, RateLimited
 from .util import dlog
 
 FX_HOST = "api.fxtwitter.com"
@@ -132,7 +132,8 @@ def to_syndication(status: dict, depth: int = 0) -> dict:
         "favorite_count": status.get("likes")
         if isinstance(status.get("likes"), int)
         else None,
-        "text": raw.get("text") or status.get("text") or "",
+        # Preserve missing text until syndication._text_state classifies it.
+        "text": raw.get("text") or status.get("text", raw.get("text")),
         "in_reply_to_status_id_str": parent_id,
         "entities": {"urls": _urls_of(status)},
         "mediaDetails": _media_of(status),
@@ -153,7 +154,7 @@ class FxEmbed:
         self.thread_client = thread_client or client or FX_THREAD_CLIENT
 
     def _get_json(self, client, path: str):
-        """One GET parsed as JSON; None on any failure.
+        """One GET parsed as JSON. Stop signals propagate without a retry.
 
         FxEmbed can answer HTTP 200 with a failure recorded in the
         body's own ``code`` field, so a present, non-200 ``code``
@@ -165,10 +166,12 @@ class FxEmbed:
                 path,
                 headers={"user-agent": FX_USER_AGENT, "accept": "application/json"},
             )
-        except DeadlineExceeded:
+        except BudgetExceeded:
             raise
         except Exception:
             return None
+        if status == 429:
+            raise RateLimited
         if status != 200:
             return None
         try:
@@ -178,12 +181,14 @@ class FxEmbed:
         if not isinstance(data, dict):
             return None
         code = data.get("code")
-        if isinstance(code, int) and code != 200:
+        if code in (429, "429"):
+            raise RateLimited
+        if code is not None and code not in (200, "200"):
             return None
         return data
 
     def fetch(self, post_id: str):
-        """Return a syndication-shaped dict, or None on any failure."""
+        """Return a syndication-shaped dict, or None on ordinary failure."""
         data = self._get_json(self.client, f"/2/status/{post_id}")
         if data is None:
             return None

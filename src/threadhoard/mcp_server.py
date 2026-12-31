@@ -193,7 +193,10 @@ def call_tool(name: str, arguments: dict) -> dict:
             return _text_result(render_post_markdown(p, _fetched_at(), []))
         if name == "fetch_thread":
             t = build(post_id, no_fallback=no_fallback)
-            if (arguments or {}).get("download_media"):
+            download_media = (arguments or {}).get("download_media")
+            if download_media and t.rate_limited:
+                t.media_notes.append("media downloads skipped (rate_limited).")
+            elif download_media:
                 try:
                     t.media_notes = fetch_media(
                         list(t.posts) + list(t.ancestors) + list(t.quoted),

@@ -9,7 +9,7 @@ import html as htmlmod
 import json
 import re
 
-from .transport import USER_AGENT, BudgetExceeded, KeepAliveHTTPS
+from .transport import USER_AGENT, BudgetExceeded, KeepAliveHTTPS, RateLimited
 from .util import id_cmp_key
 
 PAGE_TIMEOUT = 20
@@ -26,7 +26,7 @@ EXPANDED_RE = re.compile(
 
 
 def fetch_page(post_id: str, author: str) -> str:
-    """Fetch the unauthenticated x.com status page HTML, or '' on failure."""
+    """Return the public status page or '' on a retryable failure."""
     path = f"/{author}/status/{post_id}"
     try:
         status, headers, body = PAGE_CLIENT.get(
@@ -41,6 +41,8 @@ def fetch_page(post_id: str, author: str) -> str:
         raise
     except Exception:
         return ""
+    if status == 429:
+        raise RateLimited
     if status != 200:
         return ""
     ct = (headers.get("content-type") or "").lower()

@@ -14,7 +14,7 @@ from threadhoard.thread import Thread
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schema.json"
 FX_FIXTURE = Path(__file__).with_name("fixtures") / "fx_thread_response.json"
-EXPECTED_VERSION = "1.0.0"
+EXPECTED_VERSION = "1.1.0"
 
 
 @pytest.fixture(scope="module")
@@ -40,6 +40,12 @@ def test_version_and_sample_thread(validator, sample_thread):
     assert data["posts"][1]["media"]
     assert data["ancestors"] and data["replies"] and data["quoted"]
     assert "favorite_count" not in data["replies"][0]
+
+
+def test_rate_limited_thread_reports_flag(validator, sample_thread):
+    sample_thread.rate_limited = True
+    data = assert_archive(validator, to_json(sample_thread))
+    assert data["diagnostics"]["rate_limited"] is True
 
 
 def test_single_post_samples(validator, sample_thread):

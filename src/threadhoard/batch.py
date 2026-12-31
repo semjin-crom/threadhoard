@@ -73,11 +73,14 @@ def fetch_batch(targets, *, mode="post", no_fallback=None):
                 row["status"] = "ok"
             else:
                 thread = build(post_id, no_fallback=strict, reset_budget=False)
-                row["data"] = to_json(thread)
-                if thread.budget_exceeded:
-                    row["status"] = "partial"
-                    row["error"] = {"kind": "budget_exceeded"}
+                if getattr(thread, "rate_limited", False):
+                    stop_reason = "rate_limited"
+                elif thread.budget_exceeded:
                     stop_reason = "budget_exceeded"
+                row["data"] = to_json(thread)
+                if stop_reason:
+                    row["status"] = "partial"
+                    row["error"] = {"kind": stop_reason}
                 else:
                     row["status"] = "ok"
         except BudgetExceeded:
@@ -94,15 +97,12 @@ def fetch_batch(targets, *, mode="post", no_fallback=None):
                 # as a per-item failure, not a service-level stop
                 # (see the README's "Where the fallback stops").
                 stop_reason = kind
-            elif BUDGET.boundary_reason() is not None:
-                kind = stop_reason = "budget_exceeded"
+            # A response at the exact limit is valid. The next iteration
+            # checks the budget before attempting another target.
             row.update(status="error", error={"kind": kind})
         except Exception:
             # Do not echo arbitrary provider exception messages or URLs.
-            kind = "fetch_failed"
-            if BUDGET.boundary_reason() is not None:
-                kind = stop_reason = "budget_exceeded"
-            row.update(status="error", error={"kind": kind})
+            row.update(status="error", error={"kind": "fetch_failed"})
         items.append(row)
 
     ok_count = sum(row["status"] == "ok" for row in items)

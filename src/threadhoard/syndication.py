@@ -9,7 +9,8 @@ treated as an upstream change before suspecting local setup.
 import json
 import os
 
-from .transport import USER_AGENT, DeadlineExceeded, KeepAliveHTTPS
+from . import transport
+from .transport import USER_AGENT, BudgetExceeded, KeepAliveHTTPS, RateLimited
 
 CDN_HOST = "cdn.syndication.twimg.com"
 SYND_TIMEOUT = 10
@@ -77,7 +78,7 @@ class Syndication:
                 path,
                 headers={"user-agent": USER_AGENT, "accept": "application/json"},
             )
-        except DeadlineExceeded:
+        except BudgetExceeded:
             raise
         except Exception:
             self.last_error = "transport_error"
@@ -109,11 +110,17 @@ class Syndication:
         return data
 
     def _fallback(self, post_id: str, failure, strict=False):
-        if strict:
+        # Keep a completed response's failure if no fallback can start.
+        # A budget overrun during a fallback still propagates.
+        if strict or transport.BUDGET.boundary_reason() is not None:
             return failure
         from .fxembed import FX
 
-        got = FX.fetch(post_id)
+        try:
+            got = FX.fetch(post_id)
+        except RateLimited:
+            self.last_error = "rate_limited"
+            return {"__status": 429}
         if got is not None:
             self.last_error = None
         return got if got is not None else failure

@@ -75,9 +75,9 @@ def fetch_media(posts, media_dir=DEFAULT_MEDIA_DIR) -> list:
     failed = 0
     count = 0
     capped = False
-    budget_hit = False
+    stopped = False
     for p in posts:
-        if budget_hit:
+        if stopped:
             break
         files = []
         post_id = p.get("id")
@@ -101,8 +101,13 @@ def fetch_media(posts, media_dir=DEFAULT_MEDIA_DIR) -> list:
                         "directory is a symbolic link and is not used."
                     )
                     break
-                post_dir.mkdir(parents=True, exist_ok=True)
-                if base_resolved not in post_dir.resolve().parents:
+                try:
+                    post_dir.mkdir(parents=True, exist_ok=True)
+                    parents = post_dir.resolve().parents
+                except OSError as e:
+                    notes.append(f"media directory unavailable for post {post_id}: {e}")
+                    break
+                if base_resolved not in parents:
                     notes.append(
                         f"media skipped for post {post_id}: the target "
                         "directory resolves outside the media directory."
@@ -122,17 +127,25 @@ def fetch_media(posts, media_dir=DEFAULT_MEDIA_DIR) -> list:
                     notes.append(
                         "media download stopped: the fetch budget was exhausted."
                     )
-                    budget_hit = True
+                    stopped = True
                     break
                 except Exception:
                     failed += 1
                     continue
+                if status == 429:
+                    notes.append("media download stopped (rate_limited, HTTP 429).")
+                    stopped = True
+                    break
                 ext = None if truncated else _image_ext(body)
                 if status != 200 or not body or ext is None:
                     failed += 1
                     continue
                 path = post_dir / f"{i + 1}-{MEDIA_VARIANT}{ext}"
-                path.write_bytes(body)
+                try:
+                    path.write_bytes(body)
+                except OSError as e:
+                    notes.append(f"could not save image {i + 1} for post {post_id}: {e}")
+                    continue
             count += 1
             files.append(
                 {

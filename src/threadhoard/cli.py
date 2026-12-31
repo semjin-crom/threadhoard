@@ -61,11 +61,7 @@ def _debug_dump(digest: str, start_id: str) -> None:
 
 def _run_post_mode(args, start_id: str) -> int:
     BUDGET.reset()
-    try:
-        j = SYND.fetch(start_id, no_fallback=True if args.no_fallback else None)
-    except Exception as e:
-        print(f"error: fetch failed: {e}", file=sys.stderr)
-        return 4
+    j = SYND.fetch(start_id, no_fallback=True if args.no_fallback else None)
     if not j or "__status" in j:
         kind = getattr(SYND, "last_error", None) or "unavailable"
         print(f"error: post {start_id} unavailable ({kind})", file=sys.stderr)
@@ -108,16 +104,13 @@ def _run_thread_mode(args, start_id: str) -> int:
     try:
         t = build(start_id, no_fallback=True if args.no_fallback else None)
     except StartUnavailable as e:
-        # Only a genuinely unfetchable start post is exit 3. Internal
-        # errors (KeyError is a LookupError too) must not be folded
-        # into "unavailable"; they fall through to exit 4 below.
+        # Only a genuinely unfetchable start post is exit 3.
         print(f"error: start post {start_id} unavailable ({e.kind})", file=sys.stderr)
         return 3
-    except Exception as e:
-        print(f"error: fetch failed: {e}", file=sys.stderr)
-        return 4
 
-    if args.media:
+    if args.media and t.rate_limited:
+        t.media_notes.append("media downloads skipped (rate_limited).")
+    elif args.media:
         try:
             t.media_notes = fetch_media(
                 list(t.posts) + list(t.ancestors) + list(t.quoted),
@@ -193,6 +186,15 @@ def main(argv=None) -> int:
         help="write the output to this file instead of stdout",
     )
     args = ap.parse_args(argv)
+    try:
+        return _run(args)
+    except Exception as e:
+        # Fetching, shaping, rendering and writing share the same exit code.
+        print(f"error: archive failed: {e}", file=sys.stderr)
+        return 4
+
+
+def _run(args) -> int:
     if args.json:
         args.format = "json"
 

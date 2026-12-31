@@ -2,7 +2,13 @@
 threadhoard.syndication.to_tweet, so rendering can be tested without
 any network access."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+# Exercise this checkout even if the virtualenv also contains an older wheel.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from threadhoard.thread import Thread
 

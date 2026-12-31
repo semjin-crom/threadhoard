@@ -27,6 +27,10 @@ USER_AGENT = (
 )
 
 
+class RateLimited(Exception):
+    """The provider requested a stop. Do not retry or switch routes."""
+
+
 class BudgetExceeded(Exception):
     """The run-wide fetch budget (requests / received bytes / time) is spent."""
 
@@ -175,14 +179,25 @@ class KeepAliveHTTPS:
                 path += "?" + lu.query
         return status, resp_headers, body
 
+    def _request(self, path: str, headers: dict):
+        BUDGET.check_available()
+        if self.conn is None:
+            self._open()
+        self.conn.request("GET", path, headers=headers)
+        res = self.conn.getresponse()
+        if res.status == 429:
+            # The headers are conclusive. Never retry a rate-limited
+            # request just because the error body could not be read.
+            self.close()
+            BUDGET.charge()
+        return res
+
     def _get_once(self, path: str, headers: dict):
         for attempt in range(2):
             try:
-                BUDGET.check_available()
-                if self.conn is None:
-                    self._open()
-                self.conn.request("GET", path, headers=headers)
-                res = self.conn.getresponse()
+                res = self._request(path, headers)
+                if res.status == 429:
+                    return res.status, res.headers, b""
                 body = res.read()
                 out = (res.status, res.headers, body)
                 if res.will_close:
@@ -207,11 +222,9 @@ class KeepAliveHTTPS:
         failure at the caller."""
         for attempt in range(2):
             try:
-                BUDGET.check_available()
-                if self.conn is None:
-                    self._open()
-                self.conn.request("GET", path, headers=headers)
-                res = self.conn.getresponse()
+                res = self._request(path, headers)
+                if res.status == 429:
+                    return res.status, res.headers, b"", False
                 chunks = []
                 total = 0
                 truncated = False

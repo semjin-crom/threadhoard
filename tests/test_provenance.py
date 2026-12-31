@@ -64,6 +64,7 @@ def stub_build(monkeypatch):
 
     def configure(payloads, page=""):
         monkeypatch.setattr(thread_mod, "SYND", StubSynd(payloads))
+        monkeypatch.setattr("threadhoard.fxembed.FX.fetch_thread", lambda pid: None)
         monkeypatch.setattr(thread_mod, "fetch_page", lambda pid, author: page)
         monkeypatch.setattr(thread_mod, "PAGE_ATTEMPTS", 1)
         monkeypatch.setattr("time.sleep", lambda s: None)
